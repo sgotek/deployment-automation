@@ -20,8 +20,8 @@ def deploy_project():
         # Validate required fields
         required_fields = [
             'githubUsername', 'githubPAT', 'repositoryName', 
-            'subdomain', 'vpsIP', 'domain', 'cloudflareEmail', 
-            'cloudflareGlobalAPI'
+            'subdomain', 'vpsIP', 'sshUser', 'sshPassword', 'domain', 
+            'cloudflareEmail', 'cloudflarePassword', 'cloudflareGlobalAPI'
         ]
         
         for field in required_fields:
@@ -39,8 +39,11 @@ GITHUB_PAT="{data['githubPAT']}"
 REPOSITORY_NAME="{data['repositoryName']}"
 SUBDOMAIN="{data['subdomain']}"
 VPS_IP="{data['vpsIP']}"
+SSH_USER="{data['sshUser']}"
+SSH_PASSWORD="{data['sshPassword']}"
 DOMAIN="{data['domain']}"
 CLOUDFLARE_EMAIL="{data['cloudflareEmail']}"
+CLOUDFLARE_PASSWORD="{data['cloudflarePassword']}"
 CLOUDFLARE_GLOBAL_API="{data['cloudflareGlobalAPI']}"
 CLOUDFLARE_ORIGIN_CA="{data.get('cloudflareOriginCA', '')}"
 GITHUB_REPO_URL="{data.get('githubRepoURL', '')}"
@@ -80,25 +83,28 @@ GITHUB_REPO_URL="{data.get('githubRepoURL', '')}"
 
 **VPS:**
 - IP: {data['vpsIP']}
+- SSH User: {data['sshUser']}
+- SSH Password: {data['sshPassword']}
 - Subdomain: {data['subdomain']}.{data['domain']}
 
 **Cloudflare:**
 - Email: {data['cloudflareEmail']}
+- Password: {data['cloudflarePassword']}
 - Global API Key: {data['cloudflareGlobalAPI']}
 - Origin CA Key: {data.get('cloudflareOriginCA', 'Không có')}
 
 **Yêu cầu triển khai tự động:**
 
 1. **Import Repository GitHub:**
-   - Nếu có GitHub Repository URL, clone trực tiếp từ {data["githubRepoURL"]} vào VPS.
-   - Nếu không có, tạo repository "{data["repositoryName"]}" trên GitHub và tạo Flask app cơ bản với requirements.txt.
+   - Nếu có GitHub Repository URL, clone trực tiếp từ {data.get('githubRepoURL', 'N/A')} vào VPS.
+   - Nếu không có, tạo repository "{data['repositoryName']}" trên GitHub và tạo Flask app cơ bản với requirements.txt.
 
 2. **Cấu hình DNS Cloudflare:**
    - Sử dụng Cloudflare API để tạo A record cho "{data['subdomain']}.{data['domain']}" trỏ đến "{data['vpsIP']}"
    - Tạm thời tắt proxy (grey cloud) để chuẩn bị cho SSL
 
 3. **SSH và Triển khai VPS:**
-   - SSH vào VPS "{data['vpsIP']}" với user "newuser" (đã có SSH key)
+   - SSH vào VPS "{data['vpsIP']}" với user "{data['sshUser']}" và password "{data['sshPassword']}"
    - Clone repository vào /var/www/{data['subdomain']}.{data['domain']}
    - Cài đặt Python, pip, nginx, certbot
    - Tạo virtual environment và cài dependencies
@@ -218,8 +224,8 @@ def validate_config():
         # Basic validation
         required_fields = [
             'githubUsername', 'githubPAT', 'repositoryName', 
-            'subdomain', 'vpsIP', 'domain', 'cloudflareEmail', 
-            'cloudflareGlobalAPI'
+            'subdomain', 'vpsIP', 'sshUser', 'sshPassword', 'domain', 
+            'cloudflareEmail', 'cloudflarePassword', 'cloudflareGlobalAPI'
         ]
         
         missing_fields = []
