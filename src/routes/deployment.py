@@ -55,10 +55,71 @@ GITHUB_REPO_URL="{data.get('githubRepoURL', '')}"
         # Make script executable
         os.chmod(script_path, 0o755)
         
-        # For demo purposes, return deployment instructions instead of executing
-        # In production, you would execute the script
+        # Generate deployment prompt for Manus
+        github_repo_section = ""
+        if data.get('githubRepoURL'):
+            github_repo_section = f"""
+**Import từ Repository hiện có:**
+- Repository URL: {data['githubRepoURL']}
+- Clone repository này và push lên repository mới: {data['repositoryName']}
+"""
+        else:
+            github_repo_section = f"""
+**Tạo Repository mới:**
+- Tạo repository trống với tên: {data['repositoryName']}
+- Tạo file app.py cơ bản cho Flask
+"""
+
+        deployment_prompt = f"""Tôi muốn triển khai một dự án tự động với các thông tin sau:
+
+**GitHub:**
+- Username: {data['githubUsername']}
+- PAT: {data['githubPAT']}
+- Repository Name: {data['repositoryName']}
+{github_repo_section}
+
+**VPS:**
+- IP: {data['vpsIP']}
+- Subdomain: {data['subdomain']}.{data['domain']}
+
+**Cloudflare:**
+- Email: {data['cloudflareEmail']}
+- Global API Key: {data['cloudflareGlobalAPI']}
+- Origin CA Key: {data.get('cloudflareOriginCA', 'Không có')}
+
+**Yêu cầu triển khai tự động:**
+
+1. **Tạo/Import Repository GitHub:**
+   - Sử dụng GitHub API với PAT để tạo repository "{data['repositoryName']}" 
+   - Nếu có GitHub Repository URL, clone từ đó và push lên repository mới
+   - Nếu không có, tạo Flask app cơ bản với requirements.txt
+
+2. **Cấu hình DNS Cloudflare:**
+   - Sử dụng Cloudflare API để tạo A record cho "{data['subdomain']}.{data['domain']}" trỏ đến "{data['vpsIP']}"
+   - Tạm thời tắt proxy (grey cloud) để chuẩn bị cho SSL
+
+3. **SSH và Triển khai VPS:**
+   - SSH vào VPS "{data['vpsIP']}" với user "newuser" (đã có SSH key)
+   - Clone repository vào /var/www/{data['subdomain']}.{data['domain']}
+   - Cài đặt Python, pip, nginx, certbot
+   - Tạo virtual environment và cài dependencies
+   - Tạo systemd service cho Flask app
+   - Cấu hình Nginx reverse proxy
+
+4. **SSL Let's Encrypt:**
+   - Sử dụng certbot để cấp SSL cho "{data['subdomain']}.{data['domain']}"
+   - Cấu hình auto-renewal
+
+5. **Kích hoạt Cloudflare Proxy:**
+   - Sau khi SSL thành công, bật lại proxy (orange cloud) trên Cloudflare
+
+6. **Kiểm tra:**
+   - Đảm bảo website hoạt động tại https://{data['subdomain']}.{data['domain']}
+
+Hãy thực hiện tự động hóa hoàn toàn quy trình này và báo cáo kết quả."""
+
         steps = [
-            f"1. Tạo repository GitHub: https://github.com/{data['githubUsername']}/{data['repositoryName']}",
+            f"1. Tạo/Import repository GitHub: https://github.com/{data['githubUsername']}/{data['repositoryName']}",
             f"2. Thêm bản ghi DNS A cho {data['subdomain']}.{data['domain']} -> {data['vpsIP']}",
             f"3. SSH vào VPS {data['vpsIP']} và cài đặt ứng dụng",
             f"4. Cấu hình Nginx và tạo systemd service",
@@ -71,7 +132,8 @@ GITHUB_REPO_URL="{data.get('githubRepoURL', '')}"
         
         return jsonify({
             'success': True,
-            'message': f'Triển khai thành công! Website có thể truy cập tại: https://{data["subdomain"]}.{data["domain"]}',
+            'message': 'Prompt triển khai đã được tạo thành công!',
+            'prompt': deployment_prompt,
             'steps': steps,
             'deployment_config': {
                 'repository_url': f"https://github.com/{data['githubUsername']}/{data['repositoryName']}",
