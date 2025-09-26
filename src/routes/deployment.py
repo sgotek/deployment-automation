@@ -60,8 +60,8 @@ GITHUB_REPO_URL="{data.get('githubRepoURL', '')}"
         if data.get('githubRepoURL'):
             github_repo_section = f"""
 **Import từ Repository hiện có:**
-- Repository URL: {data['githubRepoURL']}
-- Clone repository này và push lên repository mới: {data['repositoryName']}
+- Repository URL: {data["githubRepoURL"]}
+- Clone repository này và triển khai trực tiếp lên VPS.
 """
         else:
             github_repo_section = f"""
@@ -89,10 +89,9 @@ GITHUB_REPO_URL="{data.get('githubRepoURL', '')}"
 
 **Yêu cầu triển khai tự động:**
 
-1. **Tạo/Import Repository GitHub:**
-   - Sử dụng GitHub API với PAT để tạo repository "{data['repositoryName']}" 
-   - Nếu có GitHub Repository URL, clone từ đó và push lên repository mới
-   - Nếu không có, tạo Flask app cơ bản với requirements.txt
+1. **Import Repository GitHub:**
+   - Nếu có GitHub Repository URL, clone trực tiếp từ {data["githubRepoURL"]} vào VPS.
+   - Nếu không có, tạo repository "{data["repositoryName"]}" trên GitHub và tạo Flask app cơ bản với requirements.txt.
 
 2. **Cấu hình DNS Cloudflare:**
    - Sử dụng Cloudflare API để tạo A record cho "{data['subdomain']}.{data['domain']}" trỏ đến "{data['vpsIP']}"
